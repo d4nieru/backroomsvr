@@ -5,6 +5,11 @@ TagManager:
   serializedVersion: 3
   tags:
   - Anchor
+  - Projectile
+  - Flame
+  - Water
+  - Destroyer
+  - Pin
   layers:
   - Default
   - TransparentFX
