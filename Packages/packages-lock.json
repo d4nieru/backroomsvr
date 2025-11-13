@@ -115,6 +115,15 @@
       "dependencies": {},
       "url": "https://packages.unity.com"
     },
+    "com.unity.postprocessing": {
+      "version": "3.5.1",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.modules.physics": "1.0.0"
+      },
+      "url": "https://packages.unity.com"
+    },
     "com.unity.render-pipelines.core": {
       "version": "17.2.0",
       "depth": 1,
@@ -237,9 +246,9 @@
       "depth": 0,
       "source": "registry",
       "dependencies": {
+        "com.unity.xr.hands": "1.6.0",
         "com.unity.xr.openxr": "1.15.1",
-        "com.unity.xr.arfoundation": "6.2.0",
-        "com.unity.xr.hands": "1.6.0"
+        "com.unity.xr.arfoundation": "6.2.0"
       },
       "url": "https://packages.unity.com"
     },
