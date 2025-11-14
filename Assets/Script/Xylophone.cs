@@ -15,6 +15,7 @@ public class Xylophone : MonoBehaviour
         if (collision.gameObject.CompareTag("Baton"))
         {
             Song();
+            Debug.Log("Contact ! Song played");
         }
     }
 
