@@ -12,6 +12,7 @@ TagManager:
   - Pin
   - Baton
   - Key
+  - BouncySurface
   layers:
   - Default
   - TransparentFX
