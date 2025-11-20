@@ -26,10 +26,13 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
 <<<<<<< HEAD
+<<<<<<< HEAD
   m_InvalidKeywords:
   - _NORMALMAP
   - _PARALLAXMAP
 =======
+=======
+>>>>>>> parent of de5bada (Add texture)
   m_InvalidKeywords: []
 >>>>>>> parent of de5bada (Add texture)
   m_LightmapFlags: 4
