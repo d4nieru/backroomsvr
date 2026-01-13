@@ -1,132 +1,99 @@
-﻿using UnityEngine;
-using System.Collections;
+﻿using System.Collections;
+using UnityEngine;
+using UnityEngine.VFX;
 
 public class MonsterBehaviour : MonoBehaviour
 {
-    [Header("Spawn Settings")]
+    [Header("Spawn Points")]
     [SerializeField] private Transform[] spawnPoints;
-    [SerializeField] private float minDistance = 4f;
-
-    [Header("Player")]
-    [SerializeField] private Transform player;
-    [SerializeField] private Transform playerHead;
 
     [Header("Timing")]
-    [SerializeField] private float scareDuration = 2f;
-    [SerializeField] private float delayBetweenScares = 6f;
+    [SerializeField] private float delayBetweenSpawns = 5f;
 
-    [Header("Animation")]
-    [SerializeField] private Animator animator;
-    [SerializeField] private string scareTrigger = "Scare";
+    [Header("Visual")]
+    [SerializeField] private GameObject visualModel;
+
+    [SerializeField] private VisualEffect teleportVFX;
+
+    [SerializeField] private Transform player;
+
+    [Header("Audio")]
+    [SerializeField] private AudioClip scareSound;
+    [SerializeField] private AudioSource audioSource; // doit être sur le monstre
+
+    private Animator animator;
 
     private int lastIndex = -1;
-    private bool isActive = true;
 
     private void Start()
     {
-        Debug.Log("<color=yellow>[Monster]</color> Système de jumpscare démarré.");
-        StartCoroutine(ScareLoop());
+        animator = GetComponent<Animator>();
+        Debug.Log("<color=yellow>[Monster]</color> TP system started.");
+        StartCoroutine(TpLoop());
     }
 
-    private IEnumerator ScareLoop()
+    private void FixedUpdate()
     {
-        while (isActive)
+        // Regarder le joueur (seulement en Y)
+        Vector3 lookPos = player.position;
+        lookPos.y = visualModel.transform.position.y;
+        visualModel.transform.LookAt(lookPos);
+    }
+
+    private IEnumerator TpLoop()
+    {
+        while (true)
         {
+            yield return new WaitForSeconds(delayBetweenSpawns);
+
+            Transform point = GetNextSpawnPoint();
+
+            Debug.Log($"<color=cyan>[Monster]</color> TP to <b>{point.name}</b>");
+
+            // Déplacement
+            visualModel.transform.position = point.position;
+            visualModel.transform.rotation = point.rotation;
+
+            // Rendre visible
+            if (visualModel != null)
+            {
+                visualModel.SetActive(true);
+            }
+
             if (animator != null)
             {
-                Transform point = PickValidSpawnPoint();
+                Debug.Log("CA JOUUUUUUUUUUUEEE BIIIEEENG");
+                animator.Play("MonsterScaringMode");
+            }
 
-                Debug.Log($"<color=cyan>[Monster]</color> Téléportation à : <b>{point.name}</b>");
+            if (teleportVFX != null)
+            {
+                teleportVFX.transform.position = visualModel.transform.position;
+                teleportVFX.Play();
+            }
 
-                transform.position = point.position;
-                transform.rotation = point.rotation;
-
-                Debug.Log("<color=green>[Monster]</color> Animation de jumpscare déclenchée.");
-                animator.SetTrigger(scareTrigger);
-
-                yield return new WaitForSeconds(scareDuration);
-
-                Debug.Log("<color=orange>[Monster]</color> Disparition du monstre.");
-                gameObject.SetActive(false);
-
-                yield return new WaitForSeconds(delayBetweenScares);
-
-                Debug.Log("<color=grey>[Monster]</color> Réapparition possible… ");
-                gameObject.SetActive(true);
+            // Jouer le son
+            if (scareSound != null && audioSource != null)
+            {
+                audioSource.clip = scareSound;
+                audioSource.Play();
+                Debug.Log("<color=green>[Monster]</color> Sound played.");
             }
         }
     }
 
-    private Transform PickValidSpawnPoint()
+    private Transform GetNextSpawnPoint()
     {
-        Transform finalPoint = null;
-        int safety = 0;
+        int index;
 
-        while (safety < 20)
-        {
-            safety++;
-            Transform candidate = GetRandomSpawnPoint();
-
-            Debug.Log($"[Monster] Test du point : {candidate.name}");
-
-            // Vérification distance
-            if (!PlayerIsFarEnough(candidate))
-            {
-                Debug.Log($"<color=red>[Monster]</color> REFUS → trop proche du joueur.");
-                continue;
-            }
-
-            // Vérification regard
-            if (!PlayerIsNotLookingAt(candidate))
-            {
-                Debug.Log($"<color=red>[Monster]</color> REFUS → le joueur regarde dans la direction.");
-                continue;
-            }
-
-            Debug.Log($"<color=lime>[Monster]</color> ACCEPTÉ → {candidate.name}");
-            finalPoint = candidate;
-            break;
-        }
-
-        if (finalPoint == null)
-        {
-            Debug.LogWarning("<color=red>[Monster]</color> Aucun point valide trouvé, utilisation du dernier.");
-            finalPoint = spawnPoints[Mathf.Max(0, lastIndex)];
-        }
-
-        return finalPoint;
-    }
-
-    private Transform GetRandomSpawnPoint()
-    {
-        int newIndex;
-
+        // éviter répétition du même point
         do
         {
-            newIndex = Random.Range(0, spawnPoints.Length);
+            index = Random.Range(0, spawnPoints.Length);
         }
-        while (newIndex == lastIndex && spawnPoints.Length > 1);
+        while (index == lastIndex && spawnPoints.Length > 1);
 
-        lastIndex = newIndex;
-
-        return spawnPoints[newIndex];
-    }
-
-    private bool PlayerIsFarEnough(Transform spawnPoint)
-    {
-        float dist = Vector3.Distance(player.position, spawnPoint.position);
-        Debug.Log($"[Monster] Distance au joueur : {dist:F2}m");
-
-        return dist >= minDistance;
-    }
-
-    private bool PlayerIsNotLookingAt(Transform spawnPoint)
-    {
-        Vector3 dir = (spawnPoint.position - playerHead.position).normalized;
-        float dot = Vector3.Dot(playerHead.forward, dir);
-
-        Debug.Log($"[Monster] Dot (regard) : {dot:F2}");
-
-        return dot < 0.3f;
+        lastIndex = index;
+        return spawnPoints[index];
     }
 }

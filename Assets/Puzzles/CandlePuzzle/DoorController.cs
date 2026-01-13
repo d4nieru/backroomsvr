@@ -1,27 +1,25 @@
 ﻿using UnityEngine;
-using UnityEngine.Events;
 
 public class DoorController : MonoBehaviour
 {
     [Header("Door Settings")]
-    [SerializeField] private float openAngle = -90f;
-    [SerializeField] private float openDuration = 1.2f;
+    [SerializeField] private float moveDistance = -5f;      // Distance à avancer sur Z
+    [SerializeField] private float moveDuration = 4f;      // Durée du déplacement
 
     [Header("Audio")]
     [SerializeField] private AudioClip doorOpenSound;
 
-    //[Header("Events")]
-    //[SerializeField] private UnityEvent OnDoorOpened;
-
     private bool isOpen = false;
-    private Quaternion initialRotation;
-    private Quaternion targetRotation;
+    private Vector3 initialPosition;
+    private Vector3 targetPosition;
     private AudioSource audioSource;
 
     void Awake()
     {
-        initialRotation = transform.localRotation;
-        targetRotation = Quaternion.Euler(0f, openAngle, 0f);
+        initialPosition = transform.localPosition;
+
+        // Avancer dans l'axe Z local
+        targetPosition = initialPosition + Vector3.forward * moveDistance;
 
         audioSource = gameObject.AddComponent<AudioSource>();
     }
@@ -32,28 +30,27 @@ public class DoorController : MonoBehaviour
 
         isOpen = true;
 
-        // Play sound
         if (doorOpenSound != null)
             audioSource.PlayOneShot(doorOpenSound);
 
-        StartCoroutine(OpenDoorRoutine());
-        //OnDoorOpened.Invoke();
+        StartCoroutine(MoveWallRoutine());
     }
 
-    private System.Collections.IEnumerator OpenDoorRoutine()
+    private System.Collections.IEnumerator MoveWallRoutine()
     {
         float timer = 0f;
 
-        while (timer < openDuration)
+        while (timer < moveDuration)
         {
             timer += Time.deltaTime;
-            float t = timer / openDuration;       // interpolation 0 → 1
+            float t = timer / moveDuration;
 
-            transform.localRotation = Quaternion.Slerp(initialRotation, targetRotation, t);
+            // Déplacement progressif
+            transform.localPosition = Vector3.Lerp(initialPosition, targetPosition, t);
 
             yield return null;
         }
 
-        transform.localRotation = targetRotation;
+        transform.localPosition = targetPosition;
     }
 }
