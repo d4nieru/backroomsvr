@@ -19,7 +19,7 @@ This game is a demo made during a school project to discover the features of vir
 3D Artist
 
 ## Rayan ECHRIF
-Game Developer, Unity Intergration
+Game Developer, Unity Integration
 
 ## Daniel Leal Furtado
-Game Developer, Unity Intergration
+Game Developer, Unity Integration
